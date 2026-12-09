@@ -23,8 +23,8 @@ button{border:0;border-radius:14px;padding:12px 28px;font-size:17px;font-weight:
   <div class="score"><span class="blue">🔵 왼쪽 팀 <span id="leftScore">0</span></span><span> : </span><span class="red"><span id="rightScore">0</span> 오른쪽 팀 🔴</span></div>
   <canvas id="game" width="900" height="500" aria-label="2대2 비치볼 경기장"></canvas>
   <div class="controls">
-   <div class="key"><b>A</b> 왼쪽 팀 두 명 함께 점프</div>
-   <div class="key"><b>L</b> 오른쪽 팀 두 명 함께 점프</div>
+   <div class="key"><b>A</b> 왼쪽 선수 1 점프 <b>S</b> 왼쪽 선수 2 점프</div>
+   <div class="key"><b>K</b> 오른쪽 선수 1 점프 <b>L</b> 오른쪽 선수 2 점프</div>
   </div>
   <button id="start">게임 시작하기</button>
   <p class="note">선수들은 공이 있는 쪽으로 움직여요. 키를 여러 번 눌러 공을 높이 튕겨 보세요! 먼저 5점을 얻으면 승리합니다.</p>
@@ -42,10 +42,20 @@ const players=[
  {x:785,y:ground,base:ground,team:'right',shirt:'#df394b',target:785}
 ];
 const ball={x:450,y:205,vx:3.8,vy:-1.5,r:22};
-function resetBall(direction){ball.x=450;ball.y=190;ball.vx=direction*4.2;ball.vy=-2.5;players.forEach((p,i)=>{p.x=[115,270,630,785][i];p.y=ground;p.target=p.x});}
-function jump(team){if(!running)return;players.filter(p=>p.team===team).forEach(p=>{if(p.y>=p.base-1)p.vy=-13.5;});}
+function resetBall(direction){
+ players.forEach((p,i)=>{p.x=[115,270,630,785][i];p.y=ground;p.target=p.x;p.vy=0});
+ // Serve begins just above the head of the player on the serving side.
+ const server=direction>0?players[1]:players[2];
+ ball.x=server.x;ball.y=server.y-112;ball.vx=direction*3.8;ball.vy=-1.2;
+}
+function jumpPlayer(index){if(!running)return;const p=players[index];if(p.y>=p.base-1)p.vy=-13.5;}
 players.forEach(p=>p.vy=0);
-window.addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if(k==='a'){e.preventDefault();jump('left')}if(k==='l'){e.preventDefault();jump('right')}});
+window.addEventListener('keydown',e=>{
+ if(e.repeat)return;
+ const k=e.key.toLowerCase();
+ const controls={a:0,s:1,k:2,l:3};
+ if(Object.prototype.hasOwnProperty.call(controls,k)){e.preventDefault();jumpPlayer(controls[k]);}
+});
 function roundedRect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
 function drawCourt(){
  const sky=ctx.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#74dafa');sky.addColorStop(1,'#d6f7ff');ctx.fillStyle=sky;ctx.fillRect(0,0,900,500);
@@ -103,7 +113,7 @@ function update(dt){
 }
 function draw(){
  drawCourt();players.forEach(drawPlayer);drawBall();
- if(!running){ctx.fillStyle='#12334dcc';ctx.fillRect(0,0,900,500);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 34px system-ui';ctx.fillText(message,450,245);ctx.font='18px system-ui';ctx.fillText('A 키 또는 L 키로 점프!',450,285)}
+ if(!running){ctx.fillStyle='#12334dcc';ctx.fillRect(0,0,900,500);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 34px system-ui';ctx.fillText(message,450,245);ctx.font='18px system-ui';ctx.fillText('A / S / K / L 키로 각 선수가 점프!',450,285)}
 }
 function loop(t){const dt=last?Math.min(t-last,34):16;last=t;if(running)update(dt);draw();requestAnimationFrame(loop)}
 startBtn.addEventListener('click',()=>{leftScore=0;rightScore=0;leftEl.textContent='0';rightEl.textContent='0';message='경기 중!';resetBall(Math.random()<.5?1:-1);running=true;startBtn.textContent='다시 시작하기'});
