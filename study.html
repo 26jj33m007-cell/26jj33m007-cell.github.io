@@ -78,14 +78,22 @@ game.addEventListener('mousemove',look);
 document.querySelectorAll('.object').forEach(o=>{o.addEventListener('mouseenter',()=>{if(started&&!o.classList.contains('picked'))hint.textContent=o.dataset.name+' — 왼쪽 클릭으로 집기'});o.addEventListener('mouseleave',()=>{if(started)hint.textContent='마우스를 움직여 둘러보고, 책상 위 물건을 왼쪽 클릭하세요'});o.addEventListener('click',e=>{e.stopPropagation();if(!started||o.classList.contains('picked'))return;document.querySelectorAll('.object').forEach(x=>x.classList.remove('picked'));o.classList.add('picked');selected.textContent=o.dataset.name;held.style.display='block';held.querySelector('.thing').className='thing '+o.dataset.kind;held.querySelector('.thing').style.background=o.dataset.kind==='pen'?'linear-gradient(#34475c,#162638)':o.dataset.kind==='highlighter'?'linear-gradient(#f6ed75,#e8cf37)':'#edc84c';hint.textContent=o.dataset.name+'을(를) 집었어요! 다른 물건도 클릭해 보세요.';if(o.dataset.kind==='notepad')openNotebook();});});
 document.getElementById('start').addEventListener('click',()=>{started=true;document.getElementById('startscreen').style.display='none';hint.textContent='책상 위 물건을 마우스로 가리키고 왼쪽 클릭해 보세요';});
 const writepanel=document.getElementById('writepanel'),canvas=document.getElementById('writing'),ctx=canvas.getContext('2d'),paper=document.getElementById('paper');let drawing=false,tool='pen',last=null;
-function fitCanvas(){const old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;if(old.width&&old.height)old.getContext('2d').drawImage(canvas,0,0);const w=paper.clientWidth,h=paper.clientHeight;canvas.width=w*devicePixelRatio;canvas.height=h*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);if(old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,w,h);}
-function openNotebook(){writepanel.style.display='grid';requestAnimationFrame(fitCanvas);hint.textContent='노트에 글씨를 쓰고 있어요. 닫기를 누르면 공부방으로 돌아갑니다.';}
+function fitCanvas(){
+  const old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;
+  if(old.width&&old.height)old.getContext('2d').drawImage(canvas,0,0);
+  const w=Math.max(1,paper.clientWidth),h=Math.max(1,paper.clientHeight),dpr=Math.max(1,window.devicePixelRatio||1);
+  canvas.style.width=w+'px';canvas.style.height=h+'px';canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';
+  if(old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,w,h);
+}
+function openNotebook(){writepanel.style.display='grid';requestAnimationFrame(()=>{fitCanvas();});hint.textContent='노트에 글씨를 쓰고 있어요. 마우스를 누른 채 움직여 글씨를 쓰세요.';}
 function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
-canvas.addEventListener('pointerdown',e=>{drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(last.x,last.y);});
-canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=tool==='high'?15:tool==='erase'?22:3;ctx.globalAlpha=tool==='high'?.28:1;ctx.strokeStyle=tool==='erase'?'#fffef8':document.getElementById('inkcolor').value;ctx.lineTo(p.x,p.y);ctx.stroke();last=p;});
-function stopDraw(){drawing=false;ctx.globalAlpha=1;}canvas.addEventListener('pointerup',stopDraw);canvas.addEventListener('pointercancel',stopDraw);
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.globalAlpha=tool==='high'?.28:1;ctx.strokeStyle=tool==='erase'?'#fffef8':document.getElementById('inkcolor').value;ctx.lineWidth=tool==='high'?15:tool==='erase'?24:3;ctx.arc(last.x,last.y,ctx.lineWidth/2,0,Math.PI*2);ctx.fillStyle=ctx.strokeStyle;ctx.fill();ctx.beginPath();ctx.moveTo(last.x,last.y);});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=point(e);ctx.globalAlpha=tool==='high'?.28:1;ctx.strokeStyle=tool==='erase'?'#fffef8':document.getElementById('inkcolor').value;ctx.lineWidth=tool==='high'?15:tool==='erase'?24:3;ctx.lineTo(p.x,p.y);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x,p.y);last=p;});
+function stopDraw(){drawing=false;ctx.globalAlpha=1;ctx.beginPath();}
+canvas.addEventListener('pointerup',stopDraw);canvas.addEventListener('pointercancel',stopDraw);canvas.addEventListener('lostpointercapture',stopDraw);
 function setTool(t){tool=t;document.querySelectorAll('.tools button').forEach(b=>b.classList.remove('active'));document.getElementById(t==='pen'?'penTool':t==='high'?'highTool':'eraseTool').classList.add('active');}
-document.getElementById('penTool').onclick=()=>setTool('pen');document.getElementById('highTool').onclick=()=>setTool('high');document.getElementById('eraseTool').onclick=()=>setTool('erase');document.getElementById('clearPaper').onclick=()=>ctx.clearRect(0,0,canvas.width,canvas.height);
+document.getElementById('penTool').onclick=()=>setTool('pen');document.getElementById('highTool').onclick=()=>setTool('high');document.getElementById('eraseTool').onclick=()=>setTool('erase');document.getElementById('clearPaper').onclick=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.restore();};
 document.getElementById('closewrite').onclick=()=>{writepanel.style.display='none';hint.textContent='노트에 쓴 내용은 그대로 남아 있어요. 다른 물건도 클릭해 보세요.';};
 window.addEventListener('resize',()=>{if(writepanel.style.display==='grid')fitCanvas();});
 })();
