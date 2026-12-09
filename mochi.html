@@ -27,7 +27,7 @@ h1{font-size:clamp(21px,4vw,30px);margin:0}.stats{display:flex;gap:9px;flex-wrap
 .kitchen{background:linear-gradient(#f4e3d0 0 65%,#c89a76 65%);border-radius:16px;min-height:500px;padding:18px;position:relative}
 .kitchen h2{text-align:center;margin:0 0 6px}.shelf{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;background:#c28e68;padding:12px;border:8px solid #986b4d;border-radius:12px}
 .ingredient{background:#fff9ef;border:2px solid #e4c7aa;border-radius:15px;padding:12px 8px;width:112px;text-align:center;box-shadow:0 4px 0 #d4b394;cursor:pointer;user-select:none;transition:.12s}
-.ingredient:hover{transform:translateY(-4px)}.ingredient.selected{outline:4px solid #e99baa;background:#fff0f2}
+.ingredient:hover{transform:translateY(-4px)}.ingredient.selected{outline:4px solid #e99baa;background:#fff0f2}.ingredient{cursor:grab}.ingredient:active{cursor:grabbing}.recipe-note{max-width:720px;margin:12px auto;background:#fff9ef;border:2px dashed #d6aa89;border-radius:14px;padding:12px;text-align:center}.recipe-note strong{color:#a45c70}.bowlarea{transition:.15s}.bowlarea.over{background:#ffe6eb;border-color:#df8298;transform:scale(1.01)}.ingredient small{font-size:11px}
 .ingredient .emoji{font-size:35px;display:block}.ingredient small{display:block;color:#80685b}
 .bowlarea{margin:18px auto 10px;max-width:530px;background:#fff4e7;border:3px dashed #d3aa8b;border-radius:18px;padding:12px;text-align:center}
 .bowl{font-size:58px;min-height:80px}.steps{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:12px}.step{padding:7px 11px;border-radius:20px;background:#ead8c7;font-size:13px;font-weight:800}.step.done{background:#b8d8bf;color:#355c43}
@@ -45,38 +45,96 @@ footer{text-align:center;color:#886f60;font-size:12px;padding:12px}
 <header><h1>🍡 말랑말랑 모찌 가게</h1><div class="stats"><span class="pill">💰 <b id="money">0</b>원</span><span class="pill">🍡 판매 <b id="sold">0</b>개</span><span class="pill">⭐ 평판 <b id="rep">0</b></span></div></header>
 <main id="scene">
 <section id="front" class="screen active"><div class="sign">🌸 오늘도 말랑한 하루 🌸</div><div class="store"><div class="window"></div><div class="flower">🍡</div><div class="door"></div><div class="mat"></div><div class="counter"></div></div><div class="store-actions"><button id="open">🔔 가게 문 열기</button><button id="enter" disabled>👩‍🍳 주방으로 들어가기</button></div><p id="frontmsg" style="text-align:center;font-weight:800">먼저 가게 문을 열고 오늘의 장사를 시작해 보세요!</p></section>
-<section id="kitchen" class="screen"><div class="kitchen"><h2>👩‍🍳 모찌 만드는 주방</h2><p style="text-align:center;margin:4px">아래 재료를 순서대로 클릭해서 모찌를 만들어 보세요.</p>
-<div class="shelf">
-<div class="ingredient" data-item="flour"><span class="emoji">🌾</span><b>찹쌀가루</b><small>기본 재료</small></div>
-<div class="ingredient" data-item="water"><span class="emoji">💧</span><b>물</b><small>반죽하기</small></div>
-<div class="ingredient" data-item="sugar"><span class="emoji">🍚</span><b>설탕</b><small>달콤하게</small></div>
-<div class="ingredient" data-item="bean"><span class="emoji">🫘</span><b>팥앙금</b><small>속 재료</small></div>
-<div class="ingredient" data-item="strawberry"><span class="emoji">🍓</span><b>딸기</b><small>상큼한 맛</small></div>
-<div class="ingredient" data-item="powder"><span class="emoji">✨</span><b>콩가루</b><small>마무리</small></div>
+<section id="kitchen" class="screen"><div class="kitchen"><h2>👩‍🍳 모찌 만드는 주방</h2><p style="text-align:center;margin:4px">재료를 마우스로 잡아 그릇 안에 끌어다 놓으세요! (재료를 클릭해도 넣을 수 있어요.)</p>
+<div class="recipe-note" id="recipeNote">🧾 <strong>손님 주문서</strong><div id="recipeText">주문 내용을 불러오는 중...</div></div>
+<div class="shelf" id="shelf">
+<div class="ingredient" draggable="true" data-item="flour"><span class="emoji">🌾</span><b>찹쌀가루</b><small>모찌 기본 반죽</small></div>
+<div class="ingredient" draggable="true" data-item="water"><span class="emoji">💧</span><b>물</b><small>반죽 촉촉하게</small></div>
+<div class="ingredient" draggable="true" data-item="sugar"><span class="emoji">🍚</span><b>설탕</b><small>달콤한 맛</small></div>
+<div class="ingredient" draggable="true" data-item="bean"><span class="emoji">🫘</span><b>팥앙금</b><small>고소한 팥소</small></div>
+<div class="ingredient" draggable="true" data-item="strawberry"><span class="emoji">🍓</span><b>딸기</b><small>상큼한 과일</small></div>
+<div class="ingredient" draggable="true" data-item="powder"><span class="emoji">✨</span><b>콩가루</b><small>고소한 토핑</small></div>
+<div class="ingredient" draggable="true" data-item="matcha"><span class="emoji">🍵</span><b>말차</b><small>쌉싸름한 향</small></div>
+<div class="ingredient" draggable="true" data-item="choco"><span class="emoji">🍫</span><b>초콜릿</b><small>달콤한 속</small></div>
+<div class="ingredient" draggable="true" data-item="mango"><span class="emoji">🥭</span><b>망고</b><small>열대 과일</small></div>
+<div class="ingredient" draggable="true" data-item="cream"><span class="emoji">🥛</span><b>생크림</b><small>부드러운 크림</small></div>
+<div class="ingredient" draggable="true" data-item="sesame"><span class="emoji">⚫</span><b>검은깨</b><small>고소한 토핑</small></div>
+<div class="ingredient" draggable="true" data-item="cheese"><span class="emoji">🧀</span><b>치즈</b><small>짭짤 고소한 맛</small></div>
 </div>
-<div class="bowlarea"><div class="steps"><span class="step" id="s1">1. 가루</span><span class="step" id="s2">2. 물</span><span class="step" id="s3">3. 설탕</span><span class="step" id="s4">4. 속 재료</span><span class="step" id="s5">5. 마무리</span></div><div class="bowl" id="bowl">🥣</div><div id="message">찹쌀가루부터 클릭해 주세요!</div><div class="actions"><button id="reset" style="background:#e9d6c5;box-shadow:0 3px #c7ac94;color:#614c40">다시 만들기</button><button id="finish" disabled>✨ 모찌 완성하기</button></div></div>
+<div class="bowlarea" id="dropZone"><div class="steps" id="steps"></div><div class="bowl" id="bowl">🥣</div><div id="message">주문서에 적힌 첫 번째 재료를 끌어오세요!</div><div class="actions"><button id="reset" style="background:#e9d6c5;box-shadow:0 3px #c7ac94;color:#614c40">다시 만들기</button><button id="finish" disabled>✨ 모찌 완성하기</button><button id="goCustomer" disabled>🙋 손님한테 가기</button></div></div>
 <div class="actions"><button id="back">🚪 가게 앞으로</button></div></div></section>
-<section id="counter" class="screen"><div class="sign">🍡 모찌 판매대 🍡</div><div class="customer"><div class="face" id="face">🧑</div><div><b id="customerText">손님이 모찌를 기다리고 있어요!</b><p id="orderText" style="margin:5px 0">갓 만든 모찌를 판매해 주세요.</p></div></div><div class="menu"><button id="sell">🍡 모찌 판매하기 (+500원)</button><button id="next">다음 손님 부르기</button></div><p id="orders"></p><div class="actions"><button id="kitchenAgain">👩‍🍳 모찌 더 만들기</button><button id="close">🔒 영업 마감하기</button></div></section>
+<section id="counter" class="screen"><div class="sign">🍡 모찌 판매대 🍡</div><div class="customer"><div class="face" id="face">🧑</div><div><b id="customerText">손님이 모찌를 기다리고 있어요!</b><p id="orderText" style="margin:5px 0">갓 만든 모찌를 판매해 주세요.</p></div></div><div class="menu"><button id="sell">🍡 주문한 모찌 판매하기 (+500원)</button><button id="next">다음 손님 부르기</button></div><p id="orders"></p><div class="actions"><button id="kitchenAgain">👩‍🍳 모찌 더 만들기</button><button id="close">🔒 영업 마감하기</button></div></section>
 </main><footer>마우스로 재료를 클릭해 모찌를 만들고 손님에게 판매해 보세요!</footer></div>
 <script>
-const $=id=>document.getElementById(id);let opened=false,step=0,made=0,money=0,sold=0,rep=0,customer=0;
-const order=['flour','water','sugar','bean','strawberry','powder'];
-const labels={flour:'찹쌀가루',water:'물',sugar:'설탕',bean:'팥앙금',strawberry:'딸기',powder:'콩가루'};
+const $=id=>document.getElementById(id);
+let opened=false,step=0,made=false,money=0,sold=0,rep=0,customer=0,currentOrder=null,dragItem=null;
+const ingredients={
+ flour:{name:'찹쌀가루',emoji:'🌾'},water:{name:'물',emoji:'💧'},sugar:{name:'설탕',emoji:'🍚'},
+ bean:{name:'팥앙금',emoji:'🫘'},strawberry:{name:'딸기',emoji:'🍓'},powder:{name:'콩가루',emoji:'✨'},
+ matcha:{name:'말차',emoji:'🍵'},choco:{name:'초콜릿',emoji:'🍫'},mango:{name:'망고',emoji:'🥭'},
+ cream:{name:'생크림',emoji:'🥛'},sesame:{name:'검은깨',emoji:'⚫'},cheese:{name:'치즈',emoji:'🧀'}
+};
+const recipes=[
+ {name:'딸기 생크림 모찌',items:['flour','water','sugar','strawberry','cream','powder']},
+ {name:'달콤 팥 모찌',items:['flour','water','sugar','bean','powder']},
+ {name:'말차 초코 모찌',items:['flour','water','sugar','matcha','choco','powder']},
+ {name:'망고 크림 모찌',items:['flour','water','sugar','mango','cream']},
+ {name:'고소한 검은깨 모찌',items:['flour','water','sugar','sesame','bean']},
+ {name:'치즈 모찌',items:['flour','water','sugar','cheese','powder']}
+];
+const faces=['🧑','👩','🧒','👨','👵','👨‍🦱','👩‍🦰'];
 const scenes=['front','kitchen','counter'];
 function show(id){scenes.forEach(x=>$(x).classList.toggle('active',x===id));}
 function stats(){$('money').textContent=money.toLocaleString();$('sold').textContent=sold;$('rep').textContent=rep;}
-$('open').onclick=()=>{opened=true;$('enter').disabled=false;$('open').textContent='✅ 영업 중';$('frontmsg').textContent='가게 문을 열었어요! 주방으로 가서 오늘의 모찌를 만들어 보세요.';};
-$('enter').onclick=()=>{if(opened)show('kitchen');};
+function newOrder(){
+ currentOrder=recipes[Math.floor(Math.random()*recipes.length)];
+ $('face').textContent=faces[customer%faces.length];
+ $('customerText').textContent='어서 오세요! '+(customer+1)+'번째 손님이에요.';
+ $('orderText').textContent='주문: '+currentOrder.name+' 하나 주세요!';
+ $('recipeText').innerHTML='<b>'+currentOrder.name+'</b><br>필요한 재료를 아래 순서대로 넣어 주세요:<br>'+currentOrder.items.map((x,i)=>(i+1)+'. '+ingredients[x].emoji+' '+ingredients[x].name).join(' → ');
+}
+function updateSteps(){
+ $('steps').innerHTML=currentOrder.items.map((x,i)=>'<span class="step '+(i<step?'done':'')+'">'+(i+1)+'. '+ingredients[x].name+'</span>').join('');
+}
+function reset(){
+ step=0;made=false;$('bowl').textContent='🥣';$('message').textContent='주문서에 적힌 첫 번째 재료를 끌어오세요!';
+ $('finish').disabled=true;$('goCustomer').disabled=true;
+ document.querySelectorAll('.ingredient').forEach(x=>x.classList.remove('selected'));
+ updateSteps();
+}
+function addIngredient(item,el){
+ if(made)return;
+ const expected=currentOrder.items[step];
+ if(item!==expected){$('message').textContent='앗! 지금은 '+ingredients[expected].name+' 차례예요. 주문서를 확인해 주세요.';return;}
+ step++;if(el)el.classList.add('selected');
+ $('bowl').textContent=step<3?'🥣':step===currentOrder.items.length?'🍡✨':'🍡';
+ $('message').textContent=ingredients[item].name+' 넣기 성공! '+(step===currentOrder.items.length?'모든 재료를 넣었어요! 모찌 완성하기를 눌러 주세요.':'다음 재료를 찾아 그릇에 넣어 주세요.');
+ updateSteps();
+ if(step===currentOrder.items.length)$('finish').disabled=false;
+}
+document.querySelectorAll('.ingredient').forEach(el=>{
+ el.addEventListener('dragstart',e=>{dragItem=el.dataset.item;e.dataTransfer.setData('text/plain',dragItem);e.dataTransfer.effectAllowed='copy';});
+ el.addEventListener('dragend',()=>{dragItem=null;$('dropZone').classList.remove('over');});
+ el.addEventListener('click',()=>addIngredient(el.dataset.item,el));
+});
+const zone=$('dropZone');
+zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('over');});
+zone.addEventListener('dragleave',e=>{if(!zone.contains(e.relatedTarget))zone.classList.remove('over');});
+zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('over');const item=e.dataTransfer.getData('text/plain')||dragItem;if(item){const el=document.querySelector('.ingredient[data-item="'+item+'"]');addIngredient(item,el);}});
+$('open').onclick=()=>{opened=true;$('enter').disabled=false;$('open').textContent='✅ 영업 중';$('frontmsg').textContent='가게 문을 열었어요! 손님 주문을 확인하고 주방으로 가세요.';};
+$('enter').onclick=()=>{if(opened){newOrder();reset();show('kitchen');}};
 $('back').onclick=()=>show('front');
-function reset(){step=0;made=0;$('bowl').textContent='🥣';$('message').textContent='찹쌀가루부터 클릭해 주세요!';$('finish').disabled=true;document.querySelectorAll('.ingredient').forEach(x=>x.classList.remove('selected'));for(let i=1;i<=5;i++)$('s'+i).classList.remove('done');}
-document.querySelectorAll('.ingredient').forEach(el=>el.onclick=()=>{if(made)return;const item=el.dataset.item;if(item!==order[step]){$('message').textContent='순서를 확인해 주세요! 다음은 '+labels[order[step]]+'예요.';return;}el.classList.add('selected');step++;$('s'+Math.min(step,5)).classList.add('done');const bowls=['🥣','💧','🍚','🫘','🍓','🍡'];$('bowl').textContent=bowls[step];$('message').textContent=step===5?'반죽이 완성됐어요! 완성 버튼을 눌러 주세요.':labels[item]+' 넣기 성공! 다음 재료를 클릭하세요.';if(step===5)$('finish').disabled=false;});
 $('reset').onclick=reset;
-$('finish').onclick=()=>{if(step!==5)return;made++;$('message').textContent='말랑말랑 모찌 완성! 판매대에서 손님에게 팔아 보세요.';$('bowl').textContent='🍡✨';$('finish').disabled=true;show('counter');};
-const faces=['🧑','👩','🧒','👨','👵','👨‍🦱'];const requests=['팥 모찌 하나 주세요!','딸기 모찌 먹고 싶어요!','쫀득한 모찌 있나요?','오늘의 추천 모찌 주세요!'];
-function nextCustomer(){customer++;$('face').textContent=faces[(customer-1)%faces.length];$('customerText').textContent='어서 오세요! '+customer+'번째 손님이에요.';$('orderText').textContent=requests[(customer-1)%requests.length];}
-$('sell').onclick=()=>{if(!made){$('orders').textContent='먼저 주방에서 모찌를 만들어 주세요!';return;}money+=500;sold++;rep++;made=0;stats();$('orders').textContent='판매 성공! 손님이 맛있게 먹고 500원을 냈어요. 🍡';nextCustomer();};
-$('next').onclick=()=>{$('orders').textContent=made?'만든 모찌를 먼저 판매해 주세요!':'새 손님이 왔어요!';nextCustomer();};
-$('kitchenAgain').onclick=()=>{reset();show('kitchen');};
+$('finish').onclick=()=>{if(step!==currentOrder.items.length)return;made=true;$('message').textContent=currentOrder.name+' 완성! 이제 손님한테 가서 주문한 모찌를 전해 주세요.';$('bowl').textContent='🍡✨';$('finish').disabled=true;$('goCustomer').disabled=false;};
+$('goCustomer').onclick=()=>{if(made)show('counter');};
+$('sell').onclick=()=>{
+ if(!made){$('orders').textContent='아직 모찌가 없어요. 주방으로 돌아가 주문한 모찌를 만들어 주세요!';return;}
+ money+=500;sold++;rep++;made=false;customer++;stats();
+ $('orders').textContent='주문 성공! '+currentOrder.name+' 판매 완료! 500원을 받았어요. 🍡';
+ $('sell').disabled=true;$('next').disabled=false;
+};
+$('next').onclick=()=>{$('sell').disabled=false;newOrder();$('orders').textContent='새 손님이 주문했어요. 주방으로 가서 만들어 주세요!';show('kitchen');reset();};
+$('kitchenAgain').onclick=()=>{newOrder();reset();show('kitchen');};
 $('close').onclick=()=>{opened=false;$('enter').disabled=true;$('open').textContent='🔔 가게 문 열기';$('frontmsg').textContent='오늘 장사를 마쳤어요! 총 '+sold+'개를 판매하고 '+money+'원을 벌었어요.';show('front');};
-nextCustomer();stats();
+newOrder();stats();$('sell').disabled=true;
 </script></body></html>
