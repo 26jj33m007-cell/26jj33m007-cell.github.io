@@ -126,15 +126,15 @@ $('enter').onclick=()=>{if(opened){newOrder();reset();show('kitchen');}};
 $('back').onclick=()=>show('front');
 $('reset').onclick=reset;
 $('finish').onclick=()=>{if(step!==currentOrder.items.length)return;made=true;$('message').textContent=currentOrder.name+' 완성! 이제 손님한테 가서 주문한 모찌를 전해 주세요.';$('bowl').textContent='🍡✨';$('finish').disabled=true;$('goCustomer').disabled=false;};
-$('goCustomer').onclick=()=>{if(made)show('counter');};
+$('goCustomer').onclick=()=>{if(made){$('sell').disabled=false;show('counter');}};
 $('sell').onclick=()=>{
  if(!made){$('orders').textContent='아직 모찌가 없어요. 주방으로 돌아가 주문한 모찌를 만들어 주세요!';return;}
  money+=500;sold++;rep++;made=false;customer++;stats();
  $('orders').textContent='주문 성공! '+currentOrder.name+' 판매 완료! 500원을 받았어요. 🍡';
  $('sell').disabled=true;$('next').disabled=false;
 };
-$('next').onclick=()=>{$('sell').disabled=false;newOrder();$('orders').textContent='새 손님이 주문했어요. 주방으로 가서 만들어 주세요!';show('kitchen');reset();};
-$('kitchenAgain').onclick=()=>{newOrder();reset();show('kitchen');};
+$('next').onclick=()=>{$('sell').disabled=true;newOrder();$('orders').textContent='새 손님이 주문했어요. 주방으로 가서 만들어 주세요!';show('kitchen');reset();};
+$('kitchenAgain').onclick=()=>{$('sell').disabled=true;newOrder();reset();show('kitchen');};
 $('close').onclick=()=>{opened=false;$('enter').disabled=true;$('open').textContent='🔔 가게 문 열기';$('frontmsg').textContent='오늘 장사를 마쳤어요! 총 '+sold+'개를 판매하고 '+money+'원을 벌었어요.';show('front');};
 newOrder();stats();$('sell').disabled=true;
 </script></body></html>
