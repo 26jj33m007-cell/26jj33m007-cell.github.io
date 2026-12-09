@@ -55,14 +55,14 @@ function drawPerson(){
  // 당기는 손은 시위의 노크 지점에 붙어 있음
  ellipse(306,266,13,12,'#28394a');
  // 활에 실제로 걸린 화살: 깃은 손 쪽, 촉은 과녁 쪽
- ctx.strokeStyle='#563a25';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(302,266);ctx.lineTo(410,266);ctx.stroke();
- ctx.fillStyle='#dce6eb';ctx.beginPath();ctx.moveTo(410,266);ctx.lineTo(397,259);ctx.lineTo(397,273);ctx.closePath();ctx.fill();
- ctx.fillStyle='#e3a34d';ctx.beginPath();ctx.moveTo(307,266);ctx.lineTo(297,259);ctx.lineTo(300,266);ctx.lineTo(297,273);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#563a25';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(306,266);ctx.lineTo(510,266);ctx.stroke();
+ ctx.fillStyle='#dce6eb';ctx.beginPath();ctx.moveTo(510,266);ctx.lineTo(494,258);ctx.lineTo(494,274);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#e3a34d';ctx.beginPath();ctx.moveTo(306,266);ctx.lineTo(291,257);ctx.lineTo(296,266);ctx.lineTo(291,275);ctx.closePath();ctx.fill();
  // 시위의 당겨진 구간이 화살의 뒤쪽 끝과 이어짐
  ctx.strokeStyle='#f1e8d5';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(410,174);ctx.lineTo(306,266);ctx.lineTo(410,422);ctx.stroke();
  ctx.fillStyle='#fff';ctx.font='bold 17px system-ui';ctx.fillText('선수',236,609);
 }
-function drawArrow(x,y,angle,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(angle);ctx.strokeStyle='#52351f';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-35,0);ctx.lineTo(18,0);ctx.stroke();ctx.fillStyle='#d8e2e8';ctx.beginPath();ctx.moveTo(28,0);ctx.lineTo(13,-7);ctx.lineTo(13,7);ctx.closePath();ctx.fill();ctx.fillStyle='#e6a84d';ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(-44,-8);ctx.lineTo(-40,0);ctx.lineTo(-44,8);ctx.closePath();ctx.fill();ctx.restore()}
+function drawArrow(x,y,angle,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(angle);ctx.strokeStyle='#52351f';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-104,0);ctx.lineTo(88,0);ctx.stroke();ctx.fillStyle='#d8e2e8';ctx.beginPath();ctx.moveTo(100,0);ctx.lineTo(84,-8);ctx.lineTo(84,8);ctx.closePath();ctx.fill();ctx.fillStyle='#e6a84d';ctx.beginPath();ctx.moveTo(-104,0);ctx.lineTo(-119,-9);ctx.lineTo(-113,0);ctx.lineTo(-119,9);ctx.closePath();ctx.fill();ctx.restore()}
 function drawScene(){ctx.clearRect(0,0,W,H);
  let sky=ctx.createLinearGradient(0,0,0,420);sky.addColorStop(0,'#79b9dc');sky.addColorStop(1,'#e1edf0');ctx.fillStyle=sky;ctx.fillRect(0,0,W,420);
  let sun=ctx.createRadialGradient(1040,88,4,1040,88,60);sun.addColorStop(0,'#fff7d7');sun.addColorStop(1,'#f8d68a00');ctx.fillStyle=sun;ctx.fillRect(970,18,140,140);
@@ -76,7 +76,7 @@ function drawScene(){ctx.clearRect(0,0,W,H);
  for(let i=0;i<6;i++){let x=490+i*78,y=412+i*9;ctx.fillStyle='#f7f1df';ctx.fillRect(x,y,3,16)}
  drawTarget();drawPerson();
  // aim guide is a decorative game overlay, not a physical trajectory guide
- if(active&&arrows>0){ctx.save();ctx.strokeStyle='#ffffffb8';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(410,266);ctx.lineTo(aim.x,aim.y);ctx.stroke();ctx.setLineDash([]);const angle=Math.atan2(aim.y-266,aim.x-410);drawArrow(410,266,angle,1);ctx.strokeStyle='#ffe16b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(aim.x,aim.y,13,0,Math.PI*2);ctx.moveTo(aim.x-22,aim.y);ctx.lineTo(aim.x+22,aim.y);ctx.moveTo(aim.x,aim.y-22);ctx.lineTo(aim.x,aim.y+22);ctx.stroke();ctx.restore()}
+ if(active&&arrows>0){ctx.save();ctx.strokeStyle='#ffffffb8';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(306,266);ctx.lineTo(aim.x,aim.y);ctx.stroke();ctx.setLineDash([]);const angle=Math.atan2(aim.y-266,aim.x-306);drawArrow(410,266,angle,1);ctx.strokeStyle='#ffe16b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(aim.x,aim.y,13,0,Math.PI*2);ctx.moveTo(aim.x-22,aim.y);ctx.lineTo(aim.x+22,aim.y);ctx.moveTo(aim.x,aim.y-22);ctx.lineTo(aim.x,aim.y+22);ctx.stroke();ctx.restore()}
  shots.forEach(s=>{drawArrow(s.x,s.y,s.angle,Math.max(0,1-s.t/180))});
  if(message&&performance.now()<messageUntil){ctx.fillStyle='#102d3e';ctx.font='bold 26px system-ui';ctx.fillText(message,820,465)}
  ctx.fillStyle='#24475a';ctx.font='bold 17px system-ui';ctx.fillText('경기장',570,635);
