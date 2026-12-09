@@ -4,9 +4,9 @@
 *{box-sizing:border-box}body{margin:0;background:#101c29;color:#f4f7fb;font-family:system-ui,"Noto Sans KR",sans-serif;padding:18px;min-height:100vh;display:grid;place-items:center}#app{width:min(1160px,100%)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}h1{font-size:clamp(24px,4vw,36px);margin:0}.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#223348;border:1px solid #486078;border-radius:12px;padding:9px 13px;font-weight:800}.stat span{color:#82e0bd;margin-left:5px}#stage{position:relative;border:2px solid #55718a;border-radius:18px;overflow:hidden;background:#9bc9df;box-shadow:0 18px 50px #0008}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;cursor:crosshair;touch-action:none}#overlay{position:absolute;inset:0;display:grid;place-items:center;background:#081725b8;padding:16px;text-align:center}.dialog{width:min(460px,100%);background:#f7fafc;color:#1b2b3a;padding:24px;border-radius:18px;box-shadow:0 14px 40px #0007}.dialog h2{margin:0 0 8px;font-size:27px}.dialog p{line-height:1.6;color:#526274}.dialog button,.again{border:0;border-radius:11px;background:#16785f;color:white;padding:12px 20px;font-size:16px;font-weight:900;cursor:pointer}.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.bottom a{color:#d7e8f5;font-weight:800;text-decoration:none;background:#263b50;padding:10px 13px;border-radius:10px}.bottom small,.keys{color:#c5d3df}.again{background:#b4772d}.keys{margin-top:9px;font-size:13px;line-height:1.6}@media(max-width:620px){body{padding:9px}#stage{border-radius:12px}.stat{font-size:13px;padding:7px 9px}}
 </style></head><body><main id="app">
 <header><h1>🏹 실감 나는 양궁 챌린지</h1><div class="stats"><div class="stat">점수 <span id="score">0</span></div><div class="stat">남은 발수 <span id="arrows">20</span></div><div class="stat">최고 점수 <span id="best">0</span></div></div></header>
-<section id="stage"><canvas id="scene" width="1200" height="675" aria-label="양궁 경기장"></canvas><div id="overlay"><div class="dialog"><h2>🏹 양궁 챌린지</h2><p>멀리 있는 과녁을 향해 도전해 보세요!<br>마우스를 움직이면 조준 방향이 바뀌고, <b>마우스 왼쪽 버튼</b>을 누르면 화살이 발사돼요.</p><p><b>총 20발 · 중앙 30점 · 중간 20점 · 바깥 10점</b></p><button id="start">경기 시작</button></div></div></section>
+<section id="stage"><canvas id="scene" width="1200" height="675" aria-label="양궁 경기장"></canvas><div id="overlay"><div class="dialog"><h2>🏹 양궁 챌린지</h2><p>멀리 있는 과녁을 향해 도전해 보세요!<br>화살이 활에 걸린 상태에서 마우스를 움직이면 조준 방향이 바뀌고, <b>마우스 왼쪽 버튼</b>을 누르면 화살이 발사돼요.</p><p><b>총 20발 · 중앙 30점 · 중간 20점 · 바깥 10점</b></p><button id="start">경기 시작</button></div></div></section>
 <div class="bottom"><small>🖱️ 마우스 이동: 조준 방향 조절 · 왼쪽 버튼: 발사</small><a href="./index.html">← 게임 선택 화면</a><button class="again" id="again" hidden>다시 하기</button></div>
-<div class="keys">선수와 과녁 사이를 70m로 설정한 야외 양궁 경기장입니다. 마우스로 과녁을 조준하고 왼쪽 버튼으로 발사하세요.</div>
+<div class="keys">선수의 손에 활이 잡혀 있고 화살은 시위에 걸려 있습니다. 마우스로 조준한 뒤 왼쪽 버튼으로 발사하세요. 선수와 과녁 사이는 70m입니다. 마우스로 과녁을 조준하고 왼쪽 버튼으로 발사하세요.</div>
 </main><script>
 (()=>{const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d'),overlay=document.getElementById('overlay'),scoreEl=document.getElementById('score'),arrowsEl=document.getElementById('arrows'),bestEl=document.getElementById('best'),again=document.getElementById('again');
 const W=1200,H=675;let active=false,score=0,arrows=20,best=Number(localStorage.getItem('archeryArcadeBest')||0),aim={x:1020,y:260},shots=[],lastShot=0,message='',messageUntil=0;
@@ -39,14 +39,27 @@ function drawPerson(){
  ctx.fillStyle='#282522';ctx.beginPath();ctx.moveTo(235,224);ctx.quadraticCurveTo(226,177,268,172);ctx.quadraticCurveTo(313,170,309,215);ctx.lineTo(299,204);ctx.quadraticCurveTo(275,190,253,207);ctx.lineTo(244,232);ctx.closePath();ctx.fill();
  // face details
  ellipse(284,224,3,3,'#292522');ctx.strokeStyle='#875b49';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(286,245);ctx.quadraticCurveTo(294,249,300,244);ctx.stroke();
- // arms: sleeves and forearms, game-pose silhouette
- limb(228,310,176,350,29,'#0e5948','#287d68');limb(176,350,145,325,23,'#e6b493','#b77c61');
- limb(303,308,355,276,29,'#0d5948','#287d68');limb(355,276,394,262,22,'#edbd9b','#b77c61');
- // glove-like hands
- ellipse(145,325,13,12,'#28394a');ellipse(394,262,13,12,'#28394a');
- // bow, kept as a stylized sporting prop
- ctx.strokeStyle='#694326';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(140,225);ctx.quadraticCurveTo(82,322,145,422);ctx.stroke();
- ctx.strokeStyle='#d7c5a4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(140,225);ctx.lineTo(145,422);ctx.stroke();
+ // 양궁 자세: 앞팔은 활을 잡고, 뒷손은 얼굴 옆에서 시위를 당기는 형태
+ // 활을 잡은 팔(어깨에서 앞으로 뻗은 팔)
+ limb(228,310,326,322,29,'#0e5948','#287d68');
+ limb(326,322,405,292,22,'#e6b493','#b77c61');
+ // 시위를 당기는 팔(얼굴 옆으로 접힌 팔)
+ limb(303,308,337,280,28,'#0d5948','#287d68');
+ limb(337,280,306,266,21,'#edbd9b','#b77c61');
+ // 활의 손잡이와 위아래 림: 손과 활이 맞닿아 보이도록 같은 위치에 배치
+ ctx.strokeStyle='#654126';ctx.lineWidth=11;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(410,174);ctx.quadraticCurveTo(452,285,410,422);ctx.stroke();
+ ctx.strokeStyle='#d7c5a4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(410,174);ctx.lineTo(410,422);ctx.stroke();
+ // 손잡이 그립과 손
+ ctx.strokeStyle='#b9874d';ctx.lineWidth=15;ctx.beginPath();ctx.moveTo(405,280);ctx.lineTo(415,315);ctx.stroke();
+ ellipse(405,292,14,12,'#28394a');
+ // 당기는 손은 시위의 노크 지점에 붙어 있음
+ ellipse(306,266,13,12,'#28394a');
+ // 활에 실제로 걸린 화살: 깃은 손 쪽, 촉은 과녁 쪽
+ ctx.strokeStyle='#563a25';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(302,266);ctx.lineTo(410,266);ctx.stroke();
+ ctx.fillStyle='#dce6eb';ctx.beginPath();ctx.moveTo(410,266);ctx.lineTo(397,259);ctx.lineTo(397,273);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#e3a34d';ctx.beginPath();ctx.moveTo(307,266);ctx.lineTo(297,259);ctx.lineTo(300,266);ctx.lineTo(297,273);ctx.closePath();ctx.fill();
+ // 시위의 당겨진 구간이 화살의 뒤쪽 끝과 이어짐
+ ctx.strokeStyle='#f1e8d5';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(410,174);ctx.lineTo(306,266);ctx.lineTo(410,422);ctx.stroke();
  ctx.fillStyle='#fff';ctx.font='bold 17px system-ui';ctx.fillText('선수',236,609);
 }
 function drawArrow(x,y,angle,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(angle);ctx.strokeStyle='#52351f';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-35,0);ctx.lineTo(18,0);ctx.stroke();ctx.fillStyle='#d8e2e8';ctx.beginPath();ctx.moveTo(28,0);ctx.lineTo(13,-7);ctx.lineTo(13,7);ctx.closePath();ctx.fill();ctx.fillStyle='#e6a84d';ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(-44,-8);ctx.lineTo(-40,0);ctx.lineTo(-44,8);ctx.closePath();ctx.fill();ctx.restore()}
@@ -63,7 +76,7 @@ function drawScene(){ctx.clearRect(0,0,W,H);
  for(let i=0;i<6;i++){let x=490+i*78,y=412+i*9;ctx.fillStyle='#f7f1df';ctx.fillRect(x,y,3,16)}
  drawTarget();drawPerson();
  // aim guide is a decorative game overlay, not a physical trajectory guide
- if(active&&arrows>0){ctx.save();ctx.strokeStyle='#ffffffb8';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(414,263);ctx.lineTo(aim.x,aim.y);ctx.stroke();ctx.setLineDash([]);const angle=Math.atan2(aim.y-263,aim.x-414);drawArrow(414,263,angle,1);ctx.strokeStyle='#ffe16b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(aim.x,aim.y,13,0,Math.PI*2);ctx.moveTo(aim.x-22,aim.y);ctx.lineTo(aim.x+22,aim.y);ctx.moveTo(aim.x,aim.y-22);ctx.lineTo(aim.x,aim.y+22);ctx.stroke();ctx.restore()}
+ if(active&&arrows>0){ctx.save();ctx.strokeStyle='#ffffffb8';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(410,266);ctx.lineTo(aim.x,aim.y);ctx.stroke();ctx.setLineDash([]);const angle=Math.atan2(aim.y-266,aim.x-410);drawArrow(410,266,angle,1);ctx.strokeStyle='#ffe16b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(aim.x,aim.y,13,0,Math.PI*2);ctx.moveTo(aim.x-22,aim.y);ctx.lineTo(aim.x+22,aim.y);ctx.moveTo(aim.x,aim.y-22);ctx.lineTo(aim.x,aim.y+22);ctx.stroke();ctx.restore()}
  shots.forEach(s=>{drawArrow(s.x,s.y,s.angle,Math.max(0,1-s.t/180))});
  if(message&&performance.now()<messageUntil){ctx.fillStyle='#102d3e';ctx.font='bold 26px system-ui';ctx.fillText(message,820,465)}
  ctx.fillStyle='#24475a';ctx.font='bold 17px system-ui';ctx.fillText('경기장',570,635);
@@ -73,7 +86,7 @@ function start(){active=true;score=0;arrows=20;shots=[];message='';update();over
 function finish(){active=false;best=Math.max(best,score);localStorage.setItem('archeryArcadeBest',best);bestEl.textContent=best;overlay.style.display='grid';overlay.innerHTML='<div class="dialog"><h2>경기 종료!</h2><p>최종 점수는 <b>'+score+'점</b>이에요.<br>최고 기록: <b>'+best+'점</b></p><button id="restart">다시 도전</button></div>';document.getElementById('restart').onclick=start;again.hidden=false;drawScene()}
 function coords(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
 canvas.addEventListener('pointermove',e=>{if(!active)return;const p=coords(e);aim={x:Math.max(870,Math.min(1150,p.x)),y:Math.max(135,Math.min(365,p.y))};drawScene()});
-canvas.addEventListener('pointerdown',e=>{if(!active||e.button!==0)return;const now=performance.now();if(now-lastShot<600||arrows<=0)return;lastShot=now;const p=coords(e);aim={x:Math.max(890,Math.min(1120,p.x)),y:Math.max(145,Math.min(350,p.y))};const dx=aim.x-1040,dy=aim.y-244,d=Math.hypot(dx,dy),pts=d<13?30:d<31?20:d<55?10:0;score+=pts;arrows--;update();message='';const shot={x:414,y:263,t:0,angle:Math.atan2(aim.y-263,aim.x-414)};shots.push(shot);const t0=performance.now();function fly(t){const k=Math.min(1,(t-t0)/720);shot.x=414+(aim.x-414)*k;shot.y=263+(aim.y-263)*k-48*Math.sin(Math.PI*k);shot.t=t-t0;drawScene();if(k<1)requestAnimationFrame(fly);else{shots=shots.filter(s=>s!==shot);message=pts?'명중! +'+pts+'점':'과녁 밖 · 0점';messageUntil=performance.now()+900;drawScene();if(arrows<=0)setTimeout(()=>{if(active)finish()},900)}}requestAnimationFrame(fly)});
+canvas.addEventListener('pointerdown',e=>{if(!active||e.button!==0)return;const now=performance.now();if(now-lastShot<600||arrows<=0)return;lastShot=now;const p=coords(e);aim={x:Math.max(890,Math.min(1120,p.x)),y:Math.max(145,Math.min(350,p.y))};const dx=aim.x-1040,dy=aim.y-244,d=Math.hypot(dx,dy),pts=d<13?30:d<31?20:d<55?10:0;score+=pts;arrows--;update();message='';const shot={x:410,y:266,t:0,angle:Math.atan2(aim.y-266,aim.x-410)};shots.push(shot);const t0=performance.now();function fly(t){const k=Math.min(1,(t-t0)/720);shot.x=410+(aim.x-410)*k;shot.y=266+(aim.y-266)*k-48*Math.sin(Math.PI*k);shot.t=t-t0;drawScene();if(k<1)requestAnimationFrame(fly);else{shots=shots.filter(s=>s!==shot);message=pts?'명중! +'+pts+'점':'과녁 밖 · 0점';messageUntil=performance.now()+900;drawScene();if(arrows<=0)setTimeout(()=>{if(active)finish()},900)}}requestAnimationFrame(fly)});
 document.getElementById('start').onclick=start;again.onclick=start;drawScene();update();
 })();
 </script></body></html>
