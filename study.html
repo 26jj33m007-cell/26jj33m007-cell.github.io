@@ -58,6 +58,11 @@
 .pen{left:75%;bottom:5%;width:22%;height:10%;transform:none}
 .highlighter{left:72%;bottom:23%;width:22%;height:12%;transform:none}
 #held{display:none!important}
+
+/* Notebook emergency open fix */
+#openNotebookButton{display:block!important;bottom:18px;left:auto;right:18px;transform:none;z-index:60;background:#174f3c;padding:14px 18px}
+#writepanel{z-index:100}
+/* Notebook emergency open fix */
 </style></head><body>
 <main id="game"><div id="view"><div class="wall"></div><div class="ceiling"></div><div class="floor"></div>
 <div class="window"><div class="cloud"></div><div class="tree"></div><div class="tree t2"></div></div>
@@ -78,6 +83,12 @@ function look(e){if(!started)return;const r=game.getBoundingClientRect(),nx=(e.c
 game.addEventListener('mousemove',look);
 document.querySelectorAll('.object').forEach(o=>{o.addEventListener('mouseenter',()=>{if(started&&!o.classList.contains('picked'))hint.textContent=o.dataset.name+' — 왼쪽 클릭으로 집기'});o.addEventListener('mouseleave',()=>{if(started)hint.textContent='마우스를 움직여 둘러보고, 책상 위 물건을 왼쪽 클릭하세요'});o.addEventListener('click',e=>{e.stopPropagation();if(!started||o.classList.contains('picked'))return;document.querySelectorAll('.object').forEach(x=>x.classList.remove('picked'));o.classList.add('picked');selected.textContent=o.dataset.name;held.style.display='block';held.querySelector('.thing').className='thing '+o.dataset.kind;held.querySelector('.thing').style.background=o.dataset.kind==='pen'?'linear-gradient(#34475c,#162638)':o.dataset.kind==='highlighter'?'linear-gradient(#f6ed75,#e8cf37)':'#edc84c';hint.textContent=o.dataset.name+'을(를) 집었어요! 다른 물건도 클릭해 보세요.';if(o.dataset.kind==='notepad')openNotebook();});});
 document.getElementById('openNotebookButton').addEventListener('click',()=>{if(started)openNotebook();});\ndocument.getElementById('start').addEventListener('click',()=>{started=true;document.getElementById('startscreen').style.display='none';hint.textContent='책상 위 물건을 마우스로 가리키고 왼쪽 클릭해 보세요';});
+
+/* Open the notebook from either its large hit area or the always-visible button. */
+document.addEventListener('click',function(ev){
+  const hit=ev.target.closest && ev.target.closest('.notebook');
+  if(hit && started){ev.preventDefault();ev.stopPropagation();openNotebook();}
+},true);
 const writepanel=document.getElementById('writepanel'),canvas=document.getElementById('writing'),ctx=canvas.getContext('2d'),paper=document.getElementById('paper');let drawing=false,tool='pen';
 function fitCanvas(){const w=Math.max(1,paper.clientWidth),h=Math.max(1,paper.clientHeight),dpr=Math.max(1,window.devicePixelRatio||1);let old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;if(old.width&&old.height)old.getContext('2d').drawImage(canvas,0,0);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';if(old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,w,h);}
 function openNotebook(){writepanel.style.display='grid';document.getElementById('openNotebookButton').style.display='none';requestAnimationFrame(fitCanvas);hint.textContent='노트가 열렸어요! 위 종이에 마우스로 쓰거나 아래 칸에 키보드로 입력하세요.';}
