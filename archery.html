@@ -49,11 +49,15 @@ function drawPerson(){
  // 활의 손잡이와 위아래 림: 손과 활이 맞닿아 보이도록 같은 위치에 배치
  ctx.strokeStyle='#654126';ctx.lineWidth=11;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(410,174);ctx.quadraticCurveTo(452,285,410,422);ctx.stroke();
  ctx.strokeStyle='#d7c5a4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(410,174);ctx.lineTo(410,422);ctx.stroke();
- // 손잡이 그립과 손
- ctx.strokeStyle='#b9874d';ctx.lineWidth=15;ctx.beginPath();ctx.moveTo(405,280);ctx.lineTo(415,315);ctx.stroke();
- ellipse(405,292,14,12,'#28394a');
- // 당기는 손은 시위의 노크 지점에 붙어 있음
- ellipse(306,266,13,12,'#28394a');
+ // 활을 잡는 앞손: 팔-손바닥-활 손잡이가 한 지점에서 맞닿도록 그림
+ limb(365,307,397,296,19,'#e8b493','#b77c61');
+ ellipse(405,294,15,13,'#d7a080');
+ ctx.strokeStyle='#654126';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(407,281);ctx.lineTo(414,309);ctx.stroke();
+ // 손가락이 손잡이를 감싸는 모습
+ ctx.strokeStyle='#9b684e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(399,288);ctx.quadraticCurveTo(407,286,414,292);ctx.moveTo(398,295);ctx.quadraticCurveTo(407,293,415,299);ctx.stroke();
+ // 시위를 당기는 손은 얼굴 옆의 화살 노크 지점에 고정
+ ellipse(306,266,14,13,'#d7a080');
+ ctx.strokeStyle='#9b684e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(299,262);ctx.lineTo(311,260);ctx.moveTo(300,268);ctx.lineTo(312,267);ctx.stroke();
  // 활에 실제로 걸린 화살: 깃은 손 쪽, 촉은 과녁 쪽
  ctx.strokeStyle='#563a25';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(306,266);ctx.lineTo(510,266);ctx.stroke();
  ctx.fillStyle='#dce6eb';ctx.beginPath();ctx.moveTo(510,266);ctx.lineTo(494,258);ctx.lineTo(494,274);ctx.closePath();ctx.fill();
