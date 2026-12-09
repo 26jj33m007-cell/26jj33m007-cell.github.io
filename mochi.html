@@ -7,7 +7,7 @@
 :root{--ink:#493b35;--pink:#f3a9b8;--cream:#fff8ec;--mint:#a8cdb7;--brown:#9a6d50}
 *{box-sizing:border-box}body{margin:0;background:#f7e8d8;color:var(--ink);font-family:system-ui,"Noto Sans KR",sans-serif}
 button{font:inherit;cursor:pointer;border:0;border-radius:13px;padding:10px 15px;background:#f3b4c2;color:#563d3e;font-weight:800;box-shadow:0 3px 0 #d68e9e}
-button:disabled{opacity:.4;cursor:not--allowed}
+button:disabled{opacity:.4;cursor:not-allowed}
 #app{max-width:1120px;margin:auto;min-height:100vh;padding:16px}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff9ef;border:3px solid #e8cdb6;border-radius:18px;padding:12px 18px;box-shadow:0 5px 0 #d9b99d}
 h1{font-size:clamp(21px,4vw,30px);margin:0}.stats{display:flex;gap:9px;flex-wrap:wrap}.pill{background:#f8e6cf;padding:8px 12px;border-radius:30px;font-weight:800}
@@ -56,7 +56,7 @@ footer{text-align:center;color:#886f60;font-size:12px;padding:12px}
 </div>
 <div class="bowlarea"><div class="steps"><span class="step" id="s1">1. 가루</span><span class="step" id="s2">2. 물</span><span class="step" id="s3">3. 설탕</span><span class="step" id="s4">4. 속 재료</span><span class="step" id="s5">5. 마무리</span></div><div class="bowl" id="bowl">🥣</div><div id="message">찹쌀가루부터 클릭해 주세요!</div><div class="actions"><button id="reset" style="background:#e9d6c5;box-shadow:0 3px #c7ac94;color:#614c40">다시 만들기</button><button id="finish" disabled>✨ 모찌 완성하기</button></div></div>
 <div class="actions"><button id="back">🚪 가게 앞으로</button></div></div></section>
-<section id="counter"><div class="sign">🍡 모찌 판매대 🍡</div><div class="customer"><div class="face" id="face">🧑</div><div><b id="customerText">손님이 모찌를 기다리고 있어요!</b><p id="orderText" style="margin:5px 0">갓 만든 모찌를 판매해 주세요.</p></div></div><div class="menu"><button id="sell">🍡 모찌 판매하기 (+500원)</button><button id="next">다음 손님 부르기</button></div><p id="orders"></p><div class="actions"><button id="kitchenAgain">👩‍🍳 모찌 더 만들기</button><button id="close">🔒 영업 마감하기</button></div></section>
+<section id="counter" class="screen"><div class="sign">🍡 모찌 판매대 🍡</div><div class="customer"><div class="face" id="face">🧑</div><div><b id="customerText">손님이 모찌를 기다리고 있어요!</b><p id="orderText" style="margin:5px 0">갓 만든 모찌를 판매해 주세요.</p></div></div><div class="menu"><button id="sell">🍡 모찌 판매하기 (+500원)</button><button id="next">다음 손님 부르기</button></div><p id="orders"></p><div class="actions"><button id="kitchenAgain">👩‍🍳 모찌 더 만들기</button><button id="close">🔒 영업 마감하기</button></div></section>
 </main><footer>마우스로 재료를 클릭해 모찌를 만들고 손님에게 판매해 보세요!</footer></div>
 <script>
 const $=id=>document.getElementById(id);let opened=false,step=0,made=0,money=0,sold=0,rep=0,customer=0;
