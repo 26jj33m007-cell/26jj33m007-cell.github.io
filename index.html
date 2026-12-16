@@ -91,14 +91,16 @@
 
   const GAME_DURATION = 60 * 1000;
   const MOLE_DURATION = 2 * 1000;
-  const MOLES_PER_GROUP = 3;
+  const SPAWN_INTERVAL = 250;
+  const MIN_SPAWN_COUNT = 2;
+  const MAX_SPAWN_COUNT = 3;
 
   let score = 0;
   let hits = 0;
   let gameEndsAt = 0;
   let running = false;
   let gameFrame = null;
-  let spawnTimer = null;
+  let spawnInterval = null;
   const activeMoles = new Map();
 
   function clearMoles() {
@@ -109,33 +111,54 @@
     activeMoles.clear();
   }
 
-  function queueNextGroup(delay = 450) {
-    if (!running || activeMoles.size > 0 || spawnTimer !== null) return;
-    spawnTimer = setTimeout(() => {
-      spawnTimer = null;
-      showMoleGroup();
-    }, delay);
-  }
-
   function hideMole(index) {
     const mole = activeMoles.get(index);
     if (!mole) return;
-
     clearTimeout(mole.timeout);
     holes[index].classList.remove('up', 'golden');
     activeMoles.delete(index);
+  }
 
-    if (running && activeMoles.size === 0) {
-      message.textContent = '두더지들이 모두 숨었어요! 다음 두더지들이 곧 나와요.';
-      queueNextGroup();
+  function spawnMoles() {
+    if (!running) return;
+    if (performance.now() >= gameEndsAt) {
+      finishGame();
+      return;
+    }
+
+    // 빈 구멍을 무작위로 섞고, 한 번에 2~3마리를 빠르게 등장시켜요.
+    const available = holes
+      .map((hole, index) => index)
+      .filter(index => !activeMoles.has(index));
+
+    for (let i = available.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [available[i], available[j]] = [available[j], available[i]];
+    }
+
+    const amount = MIN_SPAWN_COUNT +
+      Math.floor(Math.random() * (MAX_SPAWN_COUNT - MIN_SPAWN_COUNT + 1));
+    const selected = available.slice(0, amount);
+
+    for (const index of selected) {
+      const golden = Math.random() < 0.2;
+      holes[index].classList.toggle('golden', golden);
+      holes[index].classList.add('up');
+
+      const timeout = setTimeout(() => hideMole(index), MOLE_DURATION);
+      activeMoles.set(index, { golden, timeout });
+    }
+
+    if (selected.length > 0) {
+      message.textContent = '두더지들이 우르르 등장! 빠르게 잡아 보세요!';
     }
   }
 
   function finishGame() {
     if (!running) return;
     running = false;
-    clearTimeout(spawnTimer);
-    spawnTimer = null;
+    clearInterval(spawnInterval);
+    spawnInterval = null;
     cancelAnimationFrame(gameFrame);
     clearMoles();
     timeEl.textContent = '0.0초';
@@ -154,40 +177,10 @@
     }
   }
 
-  function showMoleGroup() {
-    if (!running || activeMoles.size > 0) return;
-    if (performance.now() >= gameEndsAt) {
-      finishGame();
-      return;
-    }
-
-    const available = holes
-      .map((hole, index) => index)
-      .filter(index => !activeMoles.has(index));
-
-    // 매번 3개의 서로 다른 구멍을 골라 두더지를 동시에 보여 줘요.
-    for (let i = available.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [available[i], available[j]] = [available[j], available[i]];
-    }
-
-    const count = Math.min(MOLES_PER_GROUP, available.length);
-    for (const index of available.slice(0, count)) {
-      const golden = Math.random() < 0.2;
-      holes[index].classList.toggle('golden', golden);
-      holes[index].classList.add('up');
-
-      const timeout = setTimeout(() => hideMole(index), MOLE_DURATION);
-      activeMoles.set(index, { golden, timeout });
-    }
-
-    message.textContent = '두더지 ' + count + '마리 등장! 잡아 보세요!';
-  }
-
   function stopGame() {
     running = false;
-    clearTimeout(spawnTimer);
-    spawnTimer = null;
+    clearInterval(spawnInterval);
+    spawnInterval = null;
     cancelAnimationFrame(gameFrame);
     clearMoles();
     startBtn.textContent = '다시 시작하기';
@@ -196,8 +189,8 @@
 
   function startGame() {
     if (running) return;
-    clearTimeout(spawnTimer);
-    spawnTimer = null;
+    clearInterval(spawnInterval);
+    spawnInterval = null;
     cancelAnimationFrame(gameFrame);
     clearMoles();
 
@@ -205,9 +198,12 @@
     gameEndsAt = performance.now() + GAME_DURATION;
     timeEl.textContent = '60.0초';
     startBtn.textContent = '게임 멈추기';
-    message.textContent = '60초 동안 두더지들을 잡아 보세요!';
+    message.textContent = '60초 동안 몰려오는 두더지들을 잡아 보세요!';
     gameFrame = requestAnimationFrame(updateGameClock);
-    showMoleGroup();
+
+    // 시작하자마자 여러 마리를 띄우고, 0.25초마다 빈 구멍을 채워요.
+    spawnMoles();
+    spawnInterval = setInterval(spawnMoles, SPAWN_INTERVAL);
   }
 
   holes.forEach((hole, index) => {
@@ -223,7 +219,7 @@
       hitsEl.textContent = String(hits);
 
       hideMole(index);
-      message.textContent = mole.golden
+      message.textContent = points === 20
         ? '황금 두더지 잡았다! +20점 ✨'
         : '두더지 잡았다! +10점 🎉';
     });
