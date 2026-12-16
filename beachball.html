@@ -48,11 +48,12 @@ function resetBall(direction){
  ball.x=netX;ball.y=ground-112;ball.vx=0;ball.vy=0;ball.active=false;
 }
 const keys={d:false,j:false};
+let movementEnabled=false; // 시작 버튼만 눌렀을 때는 선수 이동을 잠급니다.
 window.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
  // 게임 시작 전에는 이동 입력을 받지 않습니다.
  if(!running)return;
- if(k==='d'||k==='j'){e.preventDefault();keys[k]=true;}
+ if(k==='d'||k==='j'){e.preventDefault();movementEnabled=true;keys[k]=true;}
 });
 window.addEventListener('keyup',e=>{
  const k=e.key.toLowerCase();
@@ -94,11 +95,11 @@ function update(dt){
 
  // D와 J는 각 팀의 두 선수를 함께 움직입니다.
  // 네트에 너무 가까워지면 더 이동하지 않습니다.
- if(keys.d){
+ if(movementEnabled&&keys.d){
   const amount=Math.min(move,Math.max(0,425-players[1].x));
   players[0].x+=amount;players[1].x+=amount;
  }
- if(keys.j){
+ if(movementEnabled&&keys.j){
   const amount=Math.min(move,Math.max(0,players[2].x-475));
   players[2].x-=amount;players[3].x-=amount;
  }
@@ -139,7 +140,7 @@ function draw(){
 }
 function loop(t){const dt=last?Math.min(t-last,34):16;last=t;if(running)update(dt);draw();requestAnimationFrame(loop)}
 startBtn.addEventListener('click',()=>{
- keys.d=false;keys.j=false;
+ keys.d=false;keys.j=false;movementEnabled=false;
  leftScore=0;rightScore=0;leftEl.textContent='0';rightEl.textContent='0';
  message='경기 중!';
  resetBall(Math.random()<.5?1:-1);
