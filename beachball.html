@@ -47,19 +47,27 @@ function resetBall(direction){
  players.forEach((p,i)=>{p.x=[115,270,630,785][i];p.y=ground;p.vy=0;p.dir=[1,-1,1,-1][i]});
  ball.x=netX;ball.y=ground-112;ball.vx=0;ball.vy=0;ball.active=false;
 }
-const keys={d:false,j:false};
-let movementEnabled=false; // 시작 버튼만 눌렀을 때는 선수 이동을 잠급니다.
+function moveTeam(key){
+ // 시작 버튼만 눌렀을 때는 절대 움직이지 않고, D/J 키를 직접 눌렀을 때만 이동합니다.
+ if(!running)return;
+ const amount=2.6; // 이전 이동 속도의 50%
+ if(key==='d'){
+  const step=Math.min(amount,Math.max(0,425-players[1].x));
+  players[0].x+=step;players[1].x+=step;
+ }
+ if(key==='j'){
+  const step=Math.min(amount,Math.max(0,players[2].x-475));
+  players[2].x-=step;players[3].x-=step;
+ }
+}
 window.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
- // 게임 시작 전에는 이동 입력을 받지 않습니다.
- if(!running)return;
- if(k==='d'||k==='j'){e.preventDefault();movementEnabled=true;keys[k]=true;}
+ if(k==='d'||k==='j'){
+  if(!running)return;
+  e.preventDefault();
+  moveTeam(k);
+ }
 });
-window.addEventListener('keyup',e=>{
- const k=e.key.toLowerCase();
- if(k==='d'||k==='j')keys[k]=false;
-});
-window.addEventListener('blur',()=>{keys.d=false;keys.j=false;});
 function roundedRect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
 function drawCourt(){
  const sky=ctx.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#74dafa');sky.addColorStop(1,'#d6f7ff');ctx.fillStyle=sky;ctx.fillRect(0,0,900,500);
@@ -91,19 +99,6 @@ function drawBall(){
 }
 function update(dt){
  const step=Math.min(dt/16.67,2);
- const move=2.6*step;
-
- // D와 J는 각 팀의 두 선수를 함께 움직입니다.
- // 네트에 너무 가까워지면 더 이동하지 않습니다.
- if(movementEnabled&&keys.d){
-  const amount=Math.min(move,Math.max(0,425-players[1].x));
-  players[0].x+=amount;players[1].x+=amount;
- }
- if(movementEnabled&&keys.j){
-  const amount=Math.min(move,Math.max(0,players[2].x-475));
-  players[2].x-=amount;players[3].x-=amount;
- }
-
  // 공은 맞기 전까지 위치와 속도가 전혀 바뀌지 않습니다.
  if(ball.active){
   ball.vy+=.14*step;ball.x+=ball.vx*step;ball.y+=ball.vy*step;
@@ -140,7 +135,6 @@ function draw(){
 }
 function loop(t){const dt=last?Math.min(t-last,34):16;last=t;if(running)update(dt);draw();requestAnimationFrame(loop)}
 startBtn.addEventListener('click',()=>{
- keys.d=false;keys.j=false;movementEnabled=false;
  leftScore=0;rightScore=0;leftEl.textContent='0';rightEl.textContent='0';
  message='경기 중!';
  resetBall(Math.random()<.5?1:-1);
