@@ -230,7 +230,7 @@
       scoreEl.textContent = String(score);
       hitsEl.textContent = String(hits);
 
-      const foundSecret = !secretUnlocked && score >= 100;
+      const foundSecret = !secretUnlocked && score >= 500;
       if (foundSecret) secretUnlocked = true;
 
       hideMole(index);
