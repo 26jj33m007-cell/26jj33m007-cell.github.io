@@ -48,7 +48,7 @@ function resetBall(direction){
  const server=direction>0?players[1]:players[2];
  ball.x=server.x;ball.y=server.y-112;ball.vx=0;ball.vy=0;ball.active=false;
 }
-function jumpPlayer(index){if(!running)return;const p=players[index];if(p.y>=p.base-1)p.vy=-13.5;}
+function jumpPlayer(index){if(!running)return;const p=players[index];if(p.y>=p.base-1)p.vy=-16;}
 players.forEach(p=>p.vy=0);
 window.addEventListener('keydown',e=>{
  if(e.repeat)return;
@@ -95,13 +95,15 @@ function update(dt){
  players.forEach(p=>{
   // 경기 중에는 선수들이 각자 팀 구역 안에서 좌우로 계속 움직입니다.
   const left=p.team==='left',min=left?45:490,max=left?410:855;
-  p.x+=p.dir*2.8*step;
+  p.x+=p.dir*5.6*step;
   if(p.x<=min){p.x=min;p.dir=1;}
   if(p.x>=max){p.x=max;p.dir=-1;}
   p.vy=(p.vy||0)+.65*step;p.y=Math.min(p.base,p.y+p.vy*step);if(p.y>=p.base)p.vy=0;
-  const dx=ball.x-p.x,dy=ball.y-(p.y-43),dist=Math.hypot(dx,dy);
-  if(p.y<p.base-8&&dist<ball.r+28&&ball.y<p.y-8){
-   const dir=left?1:-1;ball.active=true;ball.vx=dir*(5.2+Math.min(2.5,Math.abs(dx)*.03));ball.vy=-8.2;ball.y=p.y-70;
+  const dx=ball.x-p.x;
+  // 공이 아직 서브 위치에 멈춰 있을 때, 점프한 선수가 가까이 오면 한 번만 맞힙니다.
+  // 공의 위치는 맞기 전까지 절대 바뀌지 않습니다.
+  if(!ball.active&&p.y<p.base-8&&Math.abs(dx)<ball.r+48&&ball.y>p.y-145&&ball.y<p.y-25){
+   const dir=left?1:-1;ball.active=true;ball.vx=dir*(7.5+Math.min(3,Math.abs(dx)*.04));ball.vy=-9.5;
   }
  });
  if(ball.active&&ball.y+ball.r>=ground){
