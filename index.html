@@ -224,7 +224,7 @@
       if (!mole) return;
 
       const points = mole.fake ? -10 : (mole.golden ? 20 : 10);
-      score = Math.max(0, score + points);
+      score += points;
       hits += 1;
       scoreEl.textContent = String(score);
       hitsEl.textContent = String(hits);
