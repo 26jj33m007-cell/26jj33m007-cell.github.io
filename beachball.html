@@ -95,7 +95,7 @@ function update(dt){
  players.forEach(p=>{
   // 경기 중에는 선수들이 각자 팀 구역 안에서 좌우로 계속 움직입니다.
   const left=p.team==='left',min=left?45:490,max=left?410:855;
-  p.x+=p.dir*1.15*step;
+  p.x+=p.dir*2.0*step;
   if(p.x<=min){p.x=min;p.dir=1;}
   if(p.x>=max){p.x=max;p.dir=-1;}
   p.vy=(p.vy||0)+.65*step;p.y=Math.min(p.base,p.y+p.vy*step);if(p.y>=p.base)p.vy=0;
