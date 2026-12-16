@@ -102,6 +102,7 @@
 
   let score = 0;
   let hits = 0;
+  let secretUnlocked = false;
   let gameEndsAt = 0;
   let running = false;
   let gameFrame = null;
@@ -229,12 +230,19 @@
       scoreEl.textContent = String(score);
       hitsEl.textContent = String(hits);
 
+      const foundSecret = !secretUnlocked && score >= 100;
+      if (foundSecret) secretUnlocked = true;
+
       hideMole(index);
-      message.textContent = mole.fake
-        ? '가짜 두더지였어요! 점수가 10점 줄었어요. 😵'
-        : (mole.golden
-          ? '황금 두더지 잡았다! +20점 ✨'
-          : '두더지 잡았다! +10점 🎉');
+      if (foundSecret) {
+        message.textContent = '🌟 비밀 문구 발견! “두더지야, 이제 내 손바닥 안이야!”';
+      } else {
+        message.textContent = mole.fake
+          ? '가짜 두더지였어요! 점수가 10점 줄었어요. 😵'
+          : (mole.golden
+            ? '황금 두더지 잡았다! +20점 ✨'
+            : '두더지 잡았다! +10점 🎉');
+      }
     });
   });
 
@@ -247,6 +255,7 @@
     stopGame();
     score = 0;
     hits = 0;
+    secretUnlocked = false;
     scoreEl.textContent = '0';
     hitsEl.textContent = '0';
     timeEl.textContent = '60초';
