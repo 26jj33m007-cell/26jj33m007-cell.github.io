@@ -40,6 +40,7 @@
   @keyframes pop { from{transform:translateY(100%) scale(.82)} to{transform:translateY(0) scale(1)} } to{transform:translateY(0)} }
 
   #message { min-height:1.6em; margin:15px 0; font-weight:700; }
+  .secret-banner { margin:0 auto 16px; padding:16px 18px; max-width:460px; border:3px solid #e4b83f; border-radius:18px; background:linear-gradient(135deg,#fff6c9,#ffe7a1); color:#704600; font-size:1.08rem; font-weight:900; line-height:1.5; box-shadow:0 5px 0 #dbb34f; text-align:center; }
   #secretMessage { margin:12px auto; padding:14px 18px; max-width:440px; border:2px solid #e4b83f; border-radius:16px; background:linear-gradient(135deg,#fff6c9,#ffe7a1); color:#704600; font-weight:800; box-shadow:0 5px 0 #dbb34f; }
   #secretMessage[hidden] { display:none; }
   .controls { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
@@ -62,6 +63,7 @@
     <div class="stat"><span>잡은 두더지</span><strong id="hits">0</strong></div>
     <div class="stat"><span>게임 남은 시간</span><strong id="time">90초</strong></div>
   </section>
+  <div id="secretMessage" class="secret-banner" role="status" aria-live="polite" style="display:none;"></div>
   <section class="board" id="board" aria-label="두더지 게임판">
     <button class="hole" type="button" aria-label="두더지 구멍 1" data-index="0"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>
     <button class="hole" type="button" aria-label="두더지 구멍 2" data-index="1"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>
@@ -74,7 +76,7 @@
     <button class="hole" type="button" aria-label="두더지 구멍 9" data-index="8"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>
   </section>
 
-  <p id="message" role="status" aria-live="polite">시작하기를 눌러 게임을 시작하세요!</p>\n  <p id="secretMessage" role="status" aria-live="polite" hidden></p>
+  <p id="message" role="status" aria-live="polite">시작하기를 눌러 게임을 시작하세요!</p>
   <div class="controls">
     <button class="action" id="startBtn" type="button">시작하기</button>
     <button class="action secondary" id="resetBtn" type="button">점수 초기화</button>
@@ -233,14 +235,12 @@
       scoreEl.textContent = String(score);
       hitsEl.textContent = String(hits);
 
-      const foundSecret = !secretUnlocked && score >= 2000;
-      if (foundSecret) secretUnlocked = true;
-
       hideMole(index);
-      if (foundSecret) {
+      if (!secretUnlocked && score >= 2000) {
+        secretUnlocked = true;
         secretMessage.textContent = '🌟 비밀 문구 발견! “두더지야, 이제 내 손바닥 안이야!”';
-        secretMessage.hidden = false;
-        message.textContent = '축하해요! 숨겨진 비밀 문구를 발견했어요!';
+        secretMessage.style.display = 'block';
+        message.textContent = '축하해요! 2,000점 비밀 문구를 발견했어요!';
       } else if (!secretUnlocked) {
         message.textContent = mole.fake
           ? '가짜 두더지였어요! 점수가 10점 줄었어요. 😵'
@@ -261,7 +261,7 @@
     score = 0;
     hits = 0;
     secretUnlocked = false;
-    secretMessage.hidden = true;
+    secretMessage.style.display = 'none';
     secretMessage.textContent = '';
     scoreEl.textContent = '0';
     hitsEl.textContent = '0';
