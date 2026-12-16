@@ -57,7 +57,7 @@ window.addEventListener('keyup',e=>{
  if(k==='d'||k==='j')keys[k]=false;
 });
 window.addEventListener('blur',()=>{keys.d=false;keys.j=false;});
-function roundedRect(function roundedRect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+function roundedRect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
 function drawCourt(){
  const sky=ctx.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#74dafa');sky.addColorStop(1,'#d6f7ff');ctx.fillStyle=sky;ctx.fillRect(0,0,900,500);
  ctx.fillStyle='#f6d58d';ctx.fillRect(0,ground,900,86);
