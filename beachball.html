@@ -27,7 +27,7 @@ button{border:0;border-radius:14px;padding:12px 28px;font-size:17px;font-weight:
    <div class="key"><b>K</b> 오른쪽 선수 1 점프 <b>L</b> 오른쪽 선수 2 점프</div>
   </div>
   <button id="start">게임 시작하기</button>
-  <p class="note">선수들은 공이 있는 쪽으로 움직여요. 키를 여러 번 눌러 공을 높이 튕겨 보세요! 먼저 5점을 얻으면 승리합니다.</p>
+  <p class="note">선수들이 좌우로 빠르게 움직여요. A / S / K / L 키로 점프해 공을 맞히면 공이 날아갑니다! 먼저 5점을 얻으면 승리합니다.</p>
  </section>
 </main>
 <script>
@@ -41,12 +41,12 @@ const players=[
  {x:630,y:ground,base:ground,team:'right',shirt:'#ff6570',dir:1},
  {x:785,y:ground,base:ground,team:'right',shirt:'#df394b',dir:-1}
 ];
-const ball={x:450,y:205,vx:3.8,vy:-1.5,r:22};
+const ball={x:450,y:205,vx:0,vy:0,r:22,active:false};
 function resetBall(direction){
  players.forEach((p,i)=>{p.x=[115,270,630,785][i];p.y=ground;p.vy=0;p.dir=[1,-1,1,-1][i]});
  // Serve begins just above the head of the player on the serving side.
  const server=direction>0?players[1]:players[2];
- ball.x=server.x;ball.y=server.y-112;ball.vx=direction*3.8;ball.vy=-1.2;
+ ball.x=server.x;ball.y=server.y-112;ball.vx=0;ball.vy=0;ball.active=false;
 }
 function jumpPlayer(index){if(!running)return;const p=players[index];if(p.y>=p.base-1)p.vy=-13.5;}
 players.forEach(p=>p.vy=0);
@@ -87,24 +87,24 @@ function drawBall(){
 }
 function update(dt){
  const step=Math.min(dt/16.67,2);
- ball.vy+=.25*step;ball.x+=ball.vx*step;ball.y+=ball.vy*step;
- if(ball.x<ball.r||ball.x>900-ball.r){ball.vx*=-.86;ball.x=Math.max(ball.r,Math.min(900-ball.r,ball.x))}
- if(ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy)*.8}
+ if(ball.active){ball.vy+=.14*step;ball.x+=ball.vx*step;ball.y+=ball.vy*step;}
+ if(ball.active&&(ball.x<ball.r||ball.x>900-ball.r)){ball.vx*=-.86;ball.x=Math.max(ball.r,Math.min(900-ball.r,ball.x))}
+ if(ball.active&&ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy)*.8}
  // Net collision
- if(Math.abs(ball.x-netX)<ball.r+4&&ball.y>175&&ball.y<ground-5){ball.vx*=-.78;ball.x+=Math.sign(ball.x-netX||-ball.vx)*3}
+ if(ball.active&&Math.abs(ball.x-netX)<ball.r+4&&ball.y>175&&ball.y<ground-5){ball.vx*=-.78;ball.x+=Math.sign(ball.x-netX||-ball.vx)*3}
  players.forEach(p=>{
   // 경기 중에는 선수들이 각자 팀 구역 안에서 좌우로 계속 움직입니다.
   const left=p.team==='left',min=left?45:490,max=left?410:855;
-  p.x+=p.dir*2.0*step;
+  p.x+=p.dir*2.8*step;
   if(p.x<=min){p.x=min;p.dir=1;}
   if(p.x>=max){p.x=max;p.dir=-1;}
   p.vy=(p.vy||0)+.65*step;p.y=Math.min(p.base,p.y+p.vy*step);if(p.y>=p.base)p.vy=0;
   const dx=ball.x-p.x,dy=ball.y-(p.y-43),dist=Math.hypot(dx,dy);
-  if(dist<ball.r+24&&ball.y<p.y-8){
-   const dir=left?1:-1;ball.vx=dir*(3.5+Math.min(3,Math.abs(dx)*.025));ball.vy=-Math.max(5,Math.abs(p.vy)*.35+5.8);ball.y=p.y-70;
+  if(p.y<p.base-8&&dist<ball.r+28&&ball.y<p.y-8){
+   const dir=left?1:-1;ball.active=true;ball.vx=dir*(5.2+Math.min(2.5,Math.abs(dx)*.03));ball.vy=-8.2;ball.y=p.y-70;
   }
  });
- if(ball.y+ball.r>=ground){
+ if(ball.active&&ball.y+ball.r>=ground){
   const scorer=ball.x<netX?'right':'left';
   if(scorer==='left')leftScore++;else rightScore++;
   leftEl.textContent=leftScore;rightEl.textContent=rightScore;
