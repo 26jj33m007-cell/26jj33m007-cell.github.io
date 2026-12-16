@@ -40,6 +40,8 @@
   @keyframes pop { from{transform:translateY(100%) scale(.82)} to{transform:translateY(0) scale(1)} } to{transform:translateY(0)} }
 
   #message { min-height:1.6em; margin:15px 0; font-weight:700; }
+  #secretMessage { margin:12px auto; padding:14px 18px; max-width:440px; border:2px solid #e4b83f; border-radius:16px; background:linear-gradient(135deg,#fff6c9,#ffe7a1); color:#704600; font-weight:800; box-shadow:0 5px 0 #dbb34f; }
+  #secretMessage[hidden] { display:none; }
   .controls { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
   button.action { border:0; border-radius:999px; padding:12px 24px; font:700 1rem inherit; font-size:1rem; cursor:pointer; background:#ff8293; color:#421f28; box-shadow:0 4px 0 #d95d72; }
   button.action.secondary { background:#fffaf1; box-shadow:0 4px 0 #dfbd91; color:var(--ink); }
@@ -72,7 +74,7 @@
     <button class="hole" type="button" aria-label="두더지 구멍 9" data-index="8"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>
   </section>
 
-  <p id="message" role="status" aria-live="polite">시작하기를 눌러 게임을 시작하세요!</p>
+  <p id="message" role="status" aria-live="polite">시작하기를 눌러 게임을 시작하세요!</p>\n  <p id="secretMessage" role="status" aria-live="polite" hidden></p>
   <div class="controls">
     <button class="action" id="startBtn" type="button">시작하기</button>
     <button class="action secondary" id="resetBtn" type="button">점수 초기화</button>
@@ -90,6 +92,7 @@
   const hitsEl = document.getElementById('hits');
   const timeEl = document.getElementById('time');
   const message = document.getElementById('message');
+  const secretMessage = document.getElementById('secretMessage');
   const startBtn = document.getElementById('startBtn');
   const resetBtn = document.getElementById('resetBtn');
 
@@ -235,8 +238,10 @@
 
       hideMole(index);
       if (foundSecret) {
-        message.textContent = '🌟 비밀 문구 발견! “두더지야, 이제 내 손바닥 안이야!”';
-      } else {
+        secretMessage.textContent = '🌟 비밀 문구 발견! “두더지야, 이제 내 손바닥 안이야!”';
+        secretMessage.hidden = false;
+        message.textContent = '축하해요! 숨겨진 비밀 문구를 발견했어요!';
+      } else if (!secretUnlocked) {
         message.textContent = mole.fake
           ? '가짜 두더지였어요! 점수가 10점 줄었어요. 😵'
           : (mole.golden
@@ -256,6 +261,8 @@
     score = 0;
     hits = 0;
     secretUnlocked = false;
+    secretMessage.hidden = true;
+    secretMessage.textContent = '';
     scoreEl.textContent = '0';
     hitsEl.textContent = '0';
     timeEl.textContent = '90초';
