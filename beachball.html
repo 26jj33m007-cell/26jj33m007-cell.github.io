@@ -36,14 +36,14 @@ const leftEl=document.getElementById('leftScore'),rightEl=document.getElementByI
 const ground=414, netX=450;
 let running=false,leftScore=0,rightScore=0,last=0,serve=1, message='시작하기를 눌러 주세요!';
 const players=[
- {x:115,y:ground,base:ground,team:'left',shirt:'#2587e8',target:115},
- {x:270,y:ground,base:ground,team:'left',shirt:'#1264bd',target:270},
- {x:630,y:ground,base:ground,team:'right',shirt:'#ff6570',target:630},
- {x:785,y:ground,base:ground,team:'right',shirt:'#df394b',target:785}
+ {x:115,y:ground,base:ground,team:'left',shirt:'#2587e8',dir:1},
+ {x:270,y:ground,base:ground,team:'left',shirt:'#1264bd',dir:-1},
+ {x:630,y:ground,base:ground,team:'right',shirt:'#ff6570',dir:1},
+ {x:785,y:ground,base:ground,team:'right',shirt:'#df394b',dir:-1}
 ];
 const ball={x:450,y:205,vx:3.8,vy:-1.5,r:22};
 function resetBall(direction){
- players.forEach((p,i)=>{p.x=[115,270,630,785][i];p.y=ground;p.target=p.x;p.vy=0});
+ players.forEach((p,i)=>{p.x=[115,270,630,785][i];p.y=ground;p.vy=0;p.dir=[1,-1,1,-1][i]});
  // Serve begins just above the head of the player on the serving side.
  const server=direction>0?players[1]:players[2];
  ball.x=server.x;ball.y=server.y-112;ball.vx=direction*3.8;ball.vy=-1.2;
@@ -93,10 +93,11 @@ function update(dt){
  // Net collision
  if(Math.abs(ball.x-netX)<ball.r+4&&ball.y>175&&ball.y<ground-5){ball.vx*=-.78;ball.x+=Math.sign(ball.x-netX||-ball.vx)*3}
  players.forEach(p=>{
-  const left=p.team==='left',min=left?35:465,max=left?435:865;
-  const ideal=Math.max(min,Math.min(max,ball.x+(left?-35:35)));
-  p.target=p.x+(ideal-p.x)*.012*step;
-  p.x=Math.max(min,Math.min(max,p.target));
+  // 경기 중에는 선수들이 각자 팀 구역 안에서 좌우로 계속 움직입니다.
+  const left=p.team==='left',min=left?45:490,max=left?410:855;
+  p.x+=p.dir*1.15*step;
+  if(p.x<=min){p.x=min;p.dir=1;}
+  if(p.x>=max){p.x=max;p.dir=-1;}
   p.vy=(p.vy||0)+.65*step;p.y=Math.min(p.base,p.y+p.vy*step);if(p.y>=p.base)p.vy=0;
   const dx=ball.x-p.x,dy=ball.y-(p.y-43),dist=Math.hypot(dx,dy);
   if(dist<ball.r+24&&ball.y<p.y-8){
