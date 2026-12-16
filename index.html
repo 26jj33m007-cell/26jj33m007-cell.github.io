@@ -34,8 +34,7 @@
   .hole.golden .mole-body:after { background:#8a5100; }
   .hole.golden:after { content:"✨"; position:absolute; top:4%; right:7%; font-size:1.35rem; }
   @keyframes pop { from{transform:translateY(35%)} to{transform:translateY(0)} }
-  .meter { height:8px; background:#ead6bb; border-radius:99px; margin:16px 2px 0; overflow:hidden; }
-  .meter > div { height:100%; width:100%; background:#68ad69; transition:width .1s linear; }
+
   #message { min-height:1.6em; margin:15px 0; font-weight:700; }
   .controls { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
   button.action { border:0; border-radius:999px; padding:12px 24px; font:700 1rem inherit; font-size:1rem; cursor:pointer; background:#ff8293; color:#421f28; box-shadow:0 4px 0 #d95d72; }
@@ -68,7 +67,7 @@
     <button class="hole" type="button" aria-label="두더지 구멍 8" data-index="7"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>
     <button class="hole" type="button" aria-label="두더지 구멍 9" data-index="8"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>
   </section>
-  <div class="meter" aria-label="두더지가 나타나 있는 시간"><div id="meterFill"></div></div>
+
   <p id="message" role="status" aria-live="polite">시작하기를 눌러 게임을 시작하세요!</p>
   <div class="controls">
     <button class="action" id="startBtn" type="button">시작하기</button>
@@ -87,7 +86,7 @@
   const hitsEl = document.getElementById('hits');
   const timeEl = document.getElementById('time');
   const message = document.getElementById('message');
-  const meterFill = document.getElementById('meterFill');
+
   const startBtn = document.getElementById('startBtn');
   const resetBtn = document.getElementById('resetBtn');
 
@@ -109,8 +108,7 @@
       holes[active].classList.remove('up', 'golden');
     }
     active = -1;
-    meterFill.style.width = '100%';
-    meterFill.style.background = '#68ad69';
+
   }
 
   function finishGame() {
@@ -139,8 +137,6 @@
   function updateMoleClock() {
     if (!running || active < 0) return;
     const remaining = Math.max(0, hideAt - performance.now());
-    meterFill.style.width = (remaining / MOLE_DURATION * 100) + '%';
-    meterFill.style.background = remaining < 3000 ? '#e16b58' : '#68ad69';
 
     if (remaining <= 0) {
       clearMole();
