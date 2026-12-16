@@ -21,6 +21,17 @@
   .hole:focus-visible { outline:4px solid #fff; outline-offset:2px; }
   .mole { position:absolute; inset:7% 8% 0; display:grid; place-items:center; font-size:clamp(3.2rem,14vw,5.2rem); transform:translateY(0); animation:pop .22s ease-out; filter:drop-shadow(0 5px 2px #24150e66); user-select:none; }
   .hole:not(.up) .mole { display:none; }
+  .mole-body { position:relative; width:78%; height:83%; margin-top:12%; border-radius:48% 48% 38% 38%; background:linear-gradient(145deg,#a97857,#563321 78%); box-shadow:inset -8px -5px 0 #3d251c,0 5px 4px #24150e66; }
+  .mole-body:before { content:""; position:absolute; width:35%; height:27%; left:33%; top:45%; border-radius:50%; background:#c89575; }
+  .mole-body:after { content:""; position:absolute; width:13%; height:10%; left:45%; top:53%; border-radius:50%; background:#35201a; }
+  .eye { position:absolute; z-index:2; width:8%; height:8%; top:35%; border-radius:50%; background:#17100d; }
+  .eye.left { left:31%; } .eye.right { right:31%; }
+  .paw { position:absolute; z-index:2; bottom:2%; width:27%; height:18%; border-radius:50%; background:#c89575; }
+  .paw.left { left:5%; transform:rotate(-22deg); } .paw.right { right:5%; transform:rotate(22deg); }
+  .hole.golden .mole-body { background:linear-gradient(145deg,#fff08a,#e4a900 75%); box-shadow:inset -8px -5px 0 #b77900,0 0 16px #ffe45b; }
+  .hole.golden .mole-body:before,.hole.golden .paw { background:#ffe0a0; }
+  .hole.golden .mole-body:after { background:#8a5100; }
+  .hole.golden:after { content:"✨"; position:absolute; top:4%; right:7%; font-size:1.35rem; }
   @keyframes pop { from{transform:translateY(35%)} to{transform:translateY(0)} }
   .meter { height:8px; background:#ead6bb; border-radius:99px; margin:16px 2px 0; overflow:hidden; }
   .meter > div { height:100%; width:100%; background:#68ad69; transition:width .1s linear; }
@@ -35,7 +46,7 @@
 </head>
 <body>
 <main>
-  <h1>🐹 두더지 잡기!</h1>
+  <h1>🕳️ 두더지 잡기!</h1>
   <p class="sub">두더지가 나타나면 톡! 눌러 잡아 봐요.</p>
   <section class="scoreboard" aria-label="게임 점수">
     <div class="stat"><span>점수</span><strong id="score">0</strong></div>
@@ -43,7 +54,7 @@
     <div class="stat"><span>한 마리 남은 시간</span><strong id="time">--</strong></div>
   </section>
   <section class="board" id="board" aria-label="두더지 게임판">
-    <button class="hole" type="button" aria-label="두더지 구멍 1" data-index="0"><span class="mole" aria-hidden="true">🐹</span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 2" data-index="1"><span class="mole" aria-hidden="true">🐹</span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 3" data-index="2"><span class="mole" aria-hidden="true">🐹</span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 4" data-index="3"><span class="mole" aria-hidden="true">🐹</span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 5" data-index="4"><span class="mole" aria-hidden="true">🐹</span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 6" data-index="5"><span class="mole" aria-hidden="true">🐹</span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 7" data-index="6"><span class="mole" aria-hidden="true">🐹</span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 8" data-index="7"><span class="mole" aria-hidden="true">🐹</span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 9" data-index="8"><span class="mole" aria-hidden="true">🐹</span></button>
+    <button class="hole" type="button" aria-label="두더지 구멍 1" data-index="0"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 2" data-index="1"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 3" data-index="2"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 4" data-index="3"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 5" data-index="4"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 6" data-index="5"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 7" data-index="6"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 8" data-index="7"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>\n    <button class="hole" type="button" aria-label="두더지 구멍 9" data-index="8"><span class="mole" aria-hidden="true"><span class="mole-body"><i class="eye left"></i><i class="eye right"></i><i class="paw left"></i><i class="paw right"></i></span></span></button>
   </section>
   <div class="meter" aria-label="두더지가 나타나 있는 시간"><div id="meterFill"></div></div>
   <p id="message" role="status" aria-live="polite">시작하기를 눌러 게임을 시작하세요!</p>
@@ -51,7 +62,7 @@
     <button class="action" id="startBtn" type="button">시작하기</button>
     <button class="action secondary" id="resetBtn" type="button">점수 초기화</button>
   </div>
-  <p class="rules">🎯 두더지는 한 번 나타나면 <b>10초</b> 동안 머물러요.<br>🐹 두더지를 한 번 누를 때마다 <b>10점</b>을 얻어요.<br>한 마리를 잡으면 다음 두더지가 다른 구멍에서 나타나요. 게임은 멈추기 전까지 계속돼요!</p>
+  <p class="rules">🎯 두더지는 한 번 나타나면 <b>10초</b> 동안 머물러요.<br>🕳️ 두더지를 한 번 누를 때마다 <b>10점</b>을 얻어요.<br>한 마리를 잡으면 다음 두더지가 다른 구멍에서 나타나요. 게임은 멈추기 전까지 계속돼요!</p>
 </main>
 <script>
 (() => {
@@ -64,10 +75,10 @@
   const startBtn = document.getElementById('startBtn');
   const resetBtn = document.getElementById('resetBtn');
   let score = 0, hits = 0, active = -1, appearedAt = 0, hideAt = 0;
-  let running = false, spawnTimer = null, frame = null, lastHole = -1;
+  let running = false, spawnTimer = null, frame = null, lastHole = -1, isGolden = false;
 
   function clearMole() {
-    if (active >= 0) holes[active].classList.remove('up');
+    if (active >= 0) holes[active].classList.remove('up','golden');
     active = -1;
     timeEl.textContent = '--';
     meterFill.style.width = '100%';
@@ -78,10 +89,12 @@
     if (holes.length > 1 && next === lastHole) next = (next + 1 + Math.floor(Math.random() * (holes.length - 1))) % holes.length;
     lastHole = next;
     active = next;
+    isGolden = Math.random() < 0.2;
+    holes[active].classList.toggle('golden', isGolden);
     appearedAt = performance.now();
     hideAt = appearedAt + 10000;
     holes[active].classList.add('up');
-    message.textContent = '두더지가 나타났어요! 잡아 보세요!';
+    message.textContent = isGolden ? '✨ 황금 두더지 등장! 잡으면 20점!' : '두더지가 나타났어요! 잡으면 10점!';
     updateClock();
   }
   function updateClock() {
@@ -115,14 +128,15 @@
   }
   holes.forEach((hole) => hole.addEventListener('click', () => {
     if (!running || !hole.classList.contains('up')) return;
-    score += 10;
+    const points = hole.classList.contains('golden') ? 20 : 10;
+    score += points;
     hits += 1;
     scoreEl.textContent = score;
     hitsEl.textContent = hits;
     clearTimeout(spawnTimer);
     cancelAnimationFrame(frame);
     clearMole();
-    message.textContent = '정답! +10점 🎉';
+    message.textContent = points === 20 ? '황금 두더지 잡았다! +20점 ✨' : '두더지 잡았다! +10점 🎉';
     spawnTimer = setTimeout(showMole, 450);
   }));
   startBtn.addEventListener('click', () => {
