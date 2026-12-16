@@ -91,8 +91,8 @@
 
   const GAME_DURATION = 60 * 1000;
   const MOLE_DURATION = 2 * 1000;
-  const SPAWN_INTERVAL = 90;
-  const FIRST_WAVE_COUNT = 5;
+  const SPAWN_INTERVAL = 380;
+  const MAX_ACTIVE_MOLES = 4;
   const MIN_SPAWN_COUNT = 1;
   const MAX_SPAWN_COUNT = 2;
 
@@ -120,27 +120,28 @@
     activeMoles.delete(index);
   }
 
-  function spawnMoles(firstWave = false) {
+  function spawnMoles() {
     if (!running) return;
     if (performance.now() >= gameEndsAt) {
       finishGame();
       return;
     }
 
+    const emptySlots = MAX_ACTIVE_MOLES - activeMoles.size;
+    if (emptySlots <= 0) return;
+
     const available = holes
       .map((hole, index) => index)
       .filter(index => !activeMoles.has(index));
-
-    if (available.length === 0) return;
 
     for (let i = available.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [available[i], available[j]] = [available[j], available[i]];
     }
 
-    const randomCount = MIN_SPAWN_COUNT +
+    const requested = MIN_SPAWN_COUNT +
       Math.floor(Math.random() * (MAX_SPAWN_COUNT - MIN_SPAWN_COUNT + 1));
-    const count = Math.min(firstWave ? FIRST_WAVE_COUNT : randomCount, available.length);
+    const count = Math.min(requested, emptySlots, available.length);
 
     for (const index of available.slice(0, count)) {
       const golden = Math.random() < 0.2;
@@ -151,7 +152,9 @@
       activeMoles.set(index, { golden, timeout });
     }
 
-    message.textContent = '두더지들이 우르르 등장! 빠르게 잡아 보세요!';
+    if (count > 0) {
+      message.textContent = '두더지가 나타났어요! 빠르게 잡아 보세요!';
+    }
   }
 
   function finishGame() {
@@ -198,12 +201,13 @@
     gameEndsAt = performance.now() + GAME_DURATION;
     timeEl.textContent = '60.0초';
     startBtn.textContent = '게임 멈추기';
-    message.textContent = '60초 동안 빠르게 나타나는 두더지들을 잡아 보세요!';
+    message.textContent = '60초 동안 나타나는 두더지들을 잡아 보세요!';
     gameFrame = requestAnimationFrame(updateGameClock);
 
-    // 시작하자마자 5마리를 보여 주고, 이후 0.09초마다 1~2마리씩 추가해요.
-    spawnMoles(true);
-    spawnInterval = setInterval(() => spawnMoles(false), SPAWN_INTERVAL);
+    // 시작할 때 2마리를 보여 주고, 이후 0.38초마다 빈 구멍에 1~2마리씩 등장해요.
+    spawnMoles();
+    spawnMoles();
+    spawnInterval = setInterval(spawnMoles, SPAWN_INTERVAL);
   }
 
   holes.forEach((hole, index) => {
@@ -219,7 +223,7 @@
       hitsEl.textContent = String(hits);
 
       hideMole(index);
-      message.textContent = mole.golden
+      message.textContent = points === 20
         ? '황금 두더지 잡았다! +20점 ✨'
         : '두더지 잡았다! +10점 🎉';
     });
